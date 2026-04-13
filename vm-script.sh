@@ -1,0 +1,1 @@
+az vm create   -g "<resource group>"   -l "<location>"   -n "<vm name>"   --image Canonical:ubuntu-24_04-lts:server:latest   --size Standard_B2s   --admin-username azureuser   --ssh-key-values "<paste ssh key>"
