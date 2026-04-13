@@ -1,120 +1,166 @@
-# Lab 1 Starter App
+---
 
-This repository contains a small FastAPI application for the Cloud and DevOps intern Lab 1 starter project. The app is intentionally simple so you can focus on understanding it, updating a few values, containerizing it, and deploying it with your lab instructions.
+# Azure Containerized FastAPI App with Terraform (ACR + Container Apps)
 
-## Routes
+This project demonstrates the deployment of a containerized **FastAPI** application to **Azure Container Apps** using **Terraform Infrastructure as Code**.
 
-- `/` renders the homepage with the app details.
-- `/health` returns a simple JSON health response with HTTP 200.
+The application was containerized with Docker, pushed to **Azure Container Registry (ACR)**, and deployed to **Azure Container Apps** with public ingress enabled.
+
+---
+
+## Project Overview
+
+This lab demonstrates:
+
+* Containerizing a Python FastAPI application with Docker
+* Building and pushing container images to Azure Container Registry
+* Provisioning Azure infrastructure using Terraform
+* Deploying Azure Container Apps with environment variables and ingress
+* Validating health endpoints and application accessibility
+
+---
+
+## Architecture
+
+```text
+User Browser
+    ↓
+Azure Container Apps Ingress
+    ↓
+Azure Container App
+    ↓
+Container Image from Azure Container Registry
+```
+
+Infrastructure Provisioned with Terraform:
+
+* Azure Container Registry
+* Virtual Network
+* Delegated Subnet
+* Log Analytics Workspace
+* Container Apps Environment
+* Azure Container App
+
+---
+
+## Application Endpoints
+
+| Route     | Description                   |
+| --------- | ----------------------------- |
+| `/`       | Displays application metadata |
+| `/health` | Health check endpoint         |
+
+---
 
 ## Environment Variables
 
-The homepage reads these values at runtime:
+The application uses runtime environment variables for configuration:
 
-| Variable | Default |
-| --- | --- |
-| `APP_NAME` | `Cloud Lab Starter App` |
-| `INTERN_NAME` | `Replace Me` |
-| `CLOUD_PLATFORM` | `Replace Me` |
-| `ENVIRONMENT` | `dev` |
-| `APP_VERSION` | `v1.0.0` |
-| `APP_STATUS` | `healthy` |
+| Variable         | Example Value  |
+| ---------------- | -------------- |
+| `INTERN_NAME`    | Temitope Funmi |
+| `CLOUD_PLATFORM` | Azure          |
+| `ENVIRONMENT`    | dev            |
+| `APP_VERSION`    | v1.0.0         |
+| `APP_STATUS`     | healthy        |
 
-These are the values you are expected to update for the lab, especially:
+---
 
-- your full name
-- your cloud platform
-- environment if required
-- version if required
-
-## Run Without Docker
-
-1. Create a virtual environment:
-
-   ```bash
-   python3 -m venv .venv
-   ```
-
-2. Activate it:
-
-   ```bash
-   source .venv/bin/activate
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Start the app:
-
-   ```bash
-   uvicorn app.main:app --reload
-   ```
-
-5. Open the app:
-
-   - Homepage: [http://localhost:8000](http://localhost:8000)
-   - Health check: [http://localhost:8000/health](http://localhost:8000/health)
-
-### Example With Environment Variables
+## Run Locally (Without Docker)
 
 ```bash
-APP_NAME="Cloud Lab Starter App" \
-INTERN_NAME="Ada Lovelace" \
-CLOUD_PLATFORM="AWS" \
-ENVIRONMENT="dev" \
-APP_VERSION="v1.0.1" \
-APP_STATUS="healthy" \
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+Application available at:
+
+* [http://localhost:8000](http://localhost:8000)
+* [http://localhost:8000/health](http://localhost:8000/health)
+
+---
+
 ## Run With Docker
 
-1. Build the image:
+Build image:
 
-   ```bash
-   docker build -t lab1-starter-app .
-   ```
-
-2. Run the container:
-
-   ```bash
-   docker run --rm -p 8000:8000 \
-     -e INTERN_NAME="Ada Lovelace" \
-     -e CLOUD_PLATFORM="Azure" \
-     lab1-starter-app
-   ```
-
-3. Open the app:
-
-   - Homepage: [http://localhost:8000](http://localhost:8000)
-   - Health check: [http://localhost:8000/health](http://localhost:8000/health)
-
-## Project Structure
-
-```text
-lab-1/
-  app/
-    main.py
-    templates/
-      index.html
-    static/
-      style.css
-  requirements.txt
-  Dockerfile
-  .dockerignore
-  .gitignore
-  README.md
+```bash
+docker build -t lab1-starter-app .
 ```
 
-## What You Should Modify
+Run container:
 
-For Lab 1, you should be able to make changes in obvious places:
+```bash
+docker run --rm -p 8000:8000 \
+  -e INTERN_NAME="Temitope Funmi" \
+  -e CLOUD_PLATFORM="Azure" \
+  -e ENVIRONMENT="dev" \
+  -e APP_VERSION="v1.0.0" \
+  -e APP_STATUS="healthy" \
+  lab1-starter-app
+```
 
-- set the environment variables to your own values
-- update the template only if you need a small UI change
-- use the `/health` endpoint for container and deployment health checks
+---
+
+## Terraform Deployment
+
+Terraform provisions the Azure infrastructure and deploys the containerized application.
+
+### Deploy Infrastructure
+
+```bash
+cd terraform
+terraform init
+terraform apply
+```
+
+---
+
+## Validation Performed
+
+* Container image built successfully
+* Container ran locally in Docker
+* Image pushed to Azure Container Registry
+* Azure Container App deployed successfully
+* Public ingress endpoint accessible
+* `/health` endpoint returned HTTP 200
+* Logs verified in Azure Container Apps
+
+---
+
+## Challenges Encountered
+
+During deployment, the following issues were encountered and resolved:
+
+* Azure subscription required registration of `Microsoft.App` provider
+* Regional capacity limitations for Azure Container Apps in initial region
+* Terraform provider inconsistency when managing Container Apps Environment
+* GitHub push blocked due to Terraform provider binaries in `.terraform/`
+
+---
+
+## Potential Production Improvements
+
+* Replace ACR admin credentials with Managed Identity + AcrPull role
+* Add CI/CD pipeline for automated build/deploy
+* Implement Azure Key Vault for secret management
+* Configure autoscaling rules
+* Add monitoring/alerting dashboards
+* Use private networking/private endpoints
+
+---
+
+## Tech Stack
+
+* Python / FastAPI
+* Docker
+* Terraform
+* Azure Container Registry
+* Azure Container Apps
+* Azure Log Analytics
+
+---
 
 
