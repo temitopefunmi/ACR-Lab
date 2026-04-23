@@ -62,6 +62,12 @@ resource "azurerm_container_app_environment" "lab" {
   resource_group_name        = data.azurerm_resource_group.lab.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.lab.id
   infrastructure_subnet_id   = azurerm_subnet.containerapps.id
+  lifecycle {
+  ignore_changes = [
+    infrastructure_resource_group_name,
+    tags,
+    ]
+  }
 }
 
 resource "azurerm_container_app" "lab" {
